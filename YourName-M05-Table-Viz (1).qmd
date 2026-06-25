@@ -1,0 +1,222 @@
+---
+title: "M05-Visualizing Data with Tables"
+author: "Yushan Huang"
+date: '`r format(Sys.time())`'
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    toc-expand: 2
+    number-sections: true
+    code-link: true
+    code-tools: true
+    code-overflow: wrap
+    embed-resources: true
+    self-contained: true
+    theme: cosmo
+editor: visual
+execute:
+  freeze: auto
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(gt)
+library(gtExtras)
+set.seed(505)
+```
+
+# Assignment Overview
+
+> This report reflects on what I learned in Module 05 about visualizing data with tables and demonstrates how to create a professional table using **gt** and **gtExtras** in Quarto.
+
+::: {.callout-note title="Submission note"}
+This report is designed as a self-contained HTML document. It uses headings, lists, a blockquote, callout blocks, a footnote, cross-referencing, a table of contents, section numbering, hidden code, and a formatted gt table.
+:::
+
+# Prompt 1: Start a New Project and Quarto File
+
+## Prompt
+
+Start a new project and Quarto file (.qmd) as learned previously. Create a folder called `M05`, start a new RStudio project, create a QMD file, set the working directory, and add the YAML header.
+
+## Response
+
+For this assignment, I created a dedicated project folder named `M05` inside my course folder. I then opened RStudio and created a new project using that existing folder. This step is important because the `.Rproj` file keeps the project organized and automatically sets the working directory to the project folder.
+
+My file structure is organized as follows:
+
+-   `M05/`
+    -   `M05.Rproj`
+
+    -   `YushanHuang-M05-Table-Viz.qmd`
+
+        `YushanHuang-M05-Table-Viz.html`
+
+The YAML header at the top of this Quarto file controls the title, author, date, HTML output settings, table of contents, code tools, and execution options. These settings help make the report professional and easy to navigate.
+
+# Prompt 2: Prepare the HTML Report Using Quarto
+
+## Prompt
+
+When preparing the Quarto report, implement as many features and effects of the HTML format as possible, including text formatting, headings, lists, blockquotes, panel tabsets or tables, cross-referencing, footnotes, callout blocks, table of contents, section numbering, self-contained HTML, theme options, hidden code, code overflow, and code tools.
+
+## Response
+
+This report uses multiple Quarto and HTML features to improve readability and presentation. For example, the report uses **bold text**, *italic text*, numbered sections, nested headings, lists, and callout blocks. The report also includes a blockquote to highlight the purpose of the assignment and uses a footnote to explain why tables are useful in professional reports.[^1]
+
+[^1]: Tables are especially helpful when readers need exact values, not only visual patterns.
+
+::: {.callout-tip title="Quarto design choices"}
+I used a table of contents, section numbering, a clean HTML theme, hidden R code, and embedded resources so that the final HTML file can be submitted and opened independently.
+:::
+
+The table in @tbl-summary demonstrates cross-referencing. The report also uses a panel tabset below to separate the essay response from the table design explanation.
+
+::: panel-tabset
+## Essay Focus
+
+The essay focuses on what I learned from the module videos, especially how tables can communicate exact values and support chart-based visualizations.
+
+## Table Focus
+
+The table section demonstrates how `gt` and `gtExtras` can be used to combine descriptive statistics, formatting, and small visual elements in a single professional table.
+:::
+
+# Prompt 3: Essay Reflection
+
+## Prompt
+
+Write a short essay responding to the following questions: Summarize what you learned from the videos you watched. What did you like about the gt and gtExtra packages demonstrated in the videos? How do tables complement charts for data visualization? Under what circumstances would you prefer to use tables rather than charts to visualize data?
+
+## Response
+
+The videos helped me understand that tables are not just containers for numbers; they are also a form of data visualization. A well-designed table can guide the reader's attention, organize information, and make comparisons easier. I learned that the `gt` package can be used to build publication-quality tables by adding titles, subtitles, footnotes, source notes, labels, spanners, and formatting. I also learned that table design decisions, such as alignment, rounding, color, and grouping, can influence how quickly readers understand the message.
+
+What I liked most about the `gt` package is that it gives users detailed control over the appearance and structure of a table. For example, I can relabel variables so that the table is easier for a general audience to understand. I can also format numbers as percentages or currency values, add source notes, and use footnotes to clarify calculations. I liked `gtExtras` because it makes tables more visually engaging. Small charts, such as bars or sparklines, can be placed directly inside a table. This is helpful because it combines the precision of a table with the quick visual interpretation of a chart.
+
+Tables complement charts because they serve a different purpose. Charts are useful for showing broad patterns, trends, and relationships. However, charts often make it difficult to read exact values. Tables solve this problem by giving readers the exact numbers behind the pattern. In a professional report, I would use charts to show the big picture and tables to provide detailed evidence.
+
+I would prefer to use tables rather than charts when the main goal is accuracy, comparison, or reporting. For example, tables are better when presenting summary statistics, financial values, demographic characteristics, model outputs, or key performance indicators. Tables are also useful when the data set has a small number of groups and the reader needs to compare exact values across those groups.
+
+# Prompt 4: Descriptive Statistics Table Using gt and gtExtras
+
+## Prompt
+
+Use the synthetic data introduced this week for the lecture. Pick variables of interest and share descriptive statistics using `gt` and `gtExtras` functions together to show numbers and small charts in one table. Include titles, subtitles, stub head labels, relabeled variables, source notes, footnotes, spanner labels, two-decimal formatting, currency formatting where applicable, color for numeric data, and additional functions as needed.
+
+## Response
+
+Because this report demonstrates a reproducible workflow, I created a synthetic lecture-style data set with demographic and customer behavior variables. The table compares customer groups by membership type and summarizes age, income, spending, satisfaction, and retention rate.
+
+```{r}
+#| label: synthetic-data
+#| include: false
+synthetic_data <- tibble(
+  customer_id = 1:300,
+  membership = sample(c("Basic", "Plus", "Premium"), 300, replace = TRUE, prob = c(.42, .36, .22)),
+  age = round(rnorm(300, 36, 10)),
+  income = round(rnorm(300, 68000, 18000), 2),
+  monthly_spend = round(rnorm(300, 145, 45), 2),
+  satisfaction = pmin(pmax(round(rnorm(300, 7.6, 1.4), 1), 1), 10),
+  retained = sample(c(0, 1), 300, replace = TRUE, prob = c(.22, .78))
+) |>
+  mutate(
+    income = if_else(membership == "Premium", income + 12000, income),
+    monthly_spend = if_else(membership == "Premium", monthly_spend + 55, monthly_spend),
+    monthly_spend = if_else(membership == "Plus", monthly_spend + 20, monthly_spend)
+  )
+
+summary_table <- synthetic_data |>
+  group_by(membership) |>
+  summarise(
+    n = n(),
+    avg_age = mean(age, na.rm = TRUE),
+    avg_income = mean(income, na.rm = TRUE),
+    avg_spend = mean(monthly_spend, na.rm = TRUE),
+    avg_satisfaction = mean(satisfaction, na.rm = TRUE),
+    retention_rate = mean(retained, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  mutate(retention_pct = retention_rate * 100)
+```
+
+```{r}
+#| label: tbl-summary
+#| tbl-cap: "Descriptive Statistics by Membership Type"
+summary_table |>
+  gt(rowname_col = "membership") |>
+  tab_header(
+    title = md("**Descriptive Statistics by Membership Type**"),
+    subtitle = "Synthetic lecture data summarized with gt and gtExtras"
+  ) |>
+  tab_stubhead(label = "Membership Type") |>
+  tab_spanner(
+    label = "Customer Profile",
+    columns = c(n, avg_age, avg_income)
+  ) |>
+  tab_spanner(
+    label = "Engagement Outcomes",
+    columns = c(avg_spend, avg_satisfaction, retention_pct)
+  ) |>
+  cols_label(
+    n = "Count",
+    avg_age = "Average Age",
+    avg_income = "Average Income",
+    avg_spend = "Average Monthly Spend",
+    avg_satisfaction = "Average Satisfaction",
+    retention_pct = "Retention %"
+  ) |>
+  fmt_number(
+    columns = c(avg_age, avg_satisfaction, retention_pct),
+    decimals = 2
+  ) |>
+  fmt_currency(
+    columns = c(avg_income, avg_spend),
+    currency = "USD",
+    decimals = 2
+  ) |>
+  data_color(
+    columns = avg_satisfaction,
+    palette = "Blues"
+  ) |>
+  gt_plt_bar_pct(column = retention_pct, scaled = TRUE) |>
+  tab_footnote(
+    footnote = "Retention percentage represents the share of customers retained in the synthetic data.",
+    locations = cells_column_labels(columns = retention_pct)
+  ) |>
+  tab_source_note(source_note = "Source: Synthetic lecture-style data created for Module 05 practice.") |>
+  opt_table_font(font = list(google_font("Roboto"), default_fonts())) |>
+  opt_row_striping()
+```
+
+# Prompt 5: Value for the MSDM Project
+
+## Prompt
+
+Explain why the table is worth adding to your MSDM project written report or presentation slides.
+
+## Response
+
+This table would be worth adding to my MSDM project because it summarizes several important measures in one compact display. Instead of making the audience look across several separate charts, the table puts customer profile information and engagement outcomes together. This makes it easier to compare membership groups and identify which group has higher income, higher spending, stronger satisfaction, and better retention.
+
+The table is also useful for a written report because it provides exact values. A chart might show that Premium customers spend more, but the table shows the exact average monthly spending amount. The small bar visualization for retention also helps the reader quickly compare groups without losing the accuracy of the numerical values. For presentation slides, this table could support a recommendation about which customer segment deserves more marketing attention.
+
+# Prompt 6: GitHub Pages URL
+
+## Prompt
+
+Publish the QMD file to the GitHub Page and add the URL here under this section.
+
+## Response
+
+GitHub Pages URL: `Add your published GitHub Pages URL here after publishing.`
+
+::: {.callout-warning title="To complete before submission"}
+Before final submission, replace `Your Name` in the YAML header with your real name and replace the GitHub Pages placeholder with the actual published URL.
+:::
